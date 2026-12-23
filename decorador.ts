@@ -9,16 +9,18 @@
  * O kit é JSON puro: dá para salvar no banco ou colar o que a página copia.
  */
 
-export type Tema = 'celeste' | 'sombrio' | 'floral' | 'fofo' | 'arcano' | 'arena' | 'circuito' | 'realeza';
+export type Tema = 'celeste' | 'sombrio' | 'floral' | 'fofo' | 'arcano' | 'arena' | 'circuito' | 'realeza' | 'oceano' | 'inverno' | 'musica' | 'oriental';
 export type Tipo = 'abertura' | 'par' | 'juncao' | 'cauda' | 'onda' | 'nucleo' | 'selo';
-/** ref: número do print de origem; 0 = peça nova; -1 = ensinada por você */
+/** ref: número do print de origem; 0 = peça nova; -1 = ensinada por você; -2 = achada em pesquisa */
 export interface Peca { tipo: Tipo; g: string; g2?: string; temas: string; ref: number; nota?: string }
 export type Letras = 'normal' | 'inicial' | 'palavras' | 'sublinhada' | 'cheia';
+/** Família de letra usada nos destaques. */
+export type Alfabeto = 'serifa' | 'italica' | 'cursiva' | 'gotica' | 'reta' | 'maquina';
 export interface Kit {
   nome: string; tema: Tema; cor: number;
   titulo: string; texto: string; secao: string; item: string; divisor: string; rodape: string;
   ramo: [string, string, string]; ceu: string; chao: string;
-  letras: Letras; italico: boolean; citacao: boolean;
+  letras: Letras; alfabeto?: Alfabeto; italico: boolean; citacao: boolean;
 }
 export type Parte = 'titulo' | 'texto' | 'secao' | 'item' | 'divisor' | 'rodape';
 export interface Opcoes {
@@ -45,6 +47,10 @@ export const TEMAS: Record<Tema, { nome: string; cor: number; emoji: string }> =
   arena: { nome: 'Arena', cor: 0xff6a00, emoji: '🏐' },
   circuito: { nome: 'Circuito', cor: 0x1fd1b2, emoji: '💠' },
   realeza: { nome: 'Realeza', cor: 0xf1c40f, emoji: '👑' },
+  oceano: { nome: 'Oceano', cor: 0x1e90c8, emoji: '🌊' },
+  inverno: { nome: 'Inverno', cor: 0xbfe6ff, emoji: '❄️' },
+  musica: { nome: 'Música', cor: 0xe0479e, emoji: '🎧' },
+  oriental: { nome: 'Oriental', cor: 0xd7263d, emoji: '⛩️' },
 };
 
 const linhas = (tipo: Tipo, s: string): Peca[] => s.trim().split('\n').map(l => {
@@ -55,7 +61,7 @@ const linhas = (tipo: Tipo, s: string): Peca[] => s.trim().split('\n').map(l => 
 
 export const BANCO: Peca[] = [
   ...linhas('abertura', `
-河|celeste sombrio|21|rio
+河|celeste sombrio oceano|21|rio
 台|arena circuito|18|base, palco
 挨り|*|17|de 挨, aproximar
 警|sombrio circuito|1|alerta
@@ -75,7 +81,7 @@ export const BANCO: Peca[] = [
 ✦|celeste arcano|4
 ✿|floral fofo|4
 ꕀ|circuito|0
-月|celeste sombrio|0|lua
+月|celeste sombrio oriental|0|lua
 星|celeste arcano|0|estrela
 空|celeste|0|céu
 달|celeste|0|lua
@@ -84,7 +90,7 @@ export const BANCO: Peca[] = [
 霧|sombrio|0|névoa
 鬼|sombrio|0|demônio
 花|floral|0|flor
-桜|floral|0|cerejeira
+桜|floral oriental|0|cerejeira
 春|floral|0|primavera
 꽃|floral|0|flor
 夢|fofo celeste|0|sonho
@@ -94,7 +100,7 @@ export const BANCO: Peca[] = [
 魔|arcano sombrio|0|magia
 術|arcano|0|técnica
 書|arcano|0|livro
-龍|arcano realeza|0|dragão
+龍|arcano realeza oriental|0|dragão
 勝|arena|0|vitória
 闘|arena|0|luta
 球|arena|0|bola
@@ -112,12 +118,83 @@ export const BANCO: Peca[] = [
 ᛟ|arcano realeza|0|runa othala
 ᛉ|arcano sombrio|0|runa algiz
 ⟢|celeste arcano|0
-⌬|circuito|0
+⌬|circuito inverno|0
 ⌗|circuito arena|0
 ◢|arena circuito|0
 ❖|realeza arcano|0
-꩜|arcano sombrio fofo|0
-⫘|sombrio circuito|0`),
+꩜|arcano sombrio fofo oceano musica|0
+⫘|sombrio circuito|0
+宇宙|celeste|0|universo
+銀河|celeste|0|galáxia
+流星|celeste|0|estrela cadente
+血|sombrio|0|sangue
+獄|sombrio|0|prisão
+蝶|floral|0|borboleta
+葉|floral|0|folha
+蓮|floral oriental|0|lótus
+나비|floral fofo|0|borboleta
+兎|fofo|0|coelho
+苺|fofo|0|morango
+熊|fofo|0|urso
+神|arcano realeza|0|deus
+霊|arcano sombrio|0|espírito
+禁|arcano sombrio|0|proibido
+封|arcano|0|selado
+戦|arena|0|batalha
+速|arena circuito|0|velocidade
+跳|arena|0|salto
+熱|arena|0|ardor
+覇|arena realeza|0|supremacia
+無|circuito sombrio|0|vazio
+脳|circuito|0|cérebro
+宝|realeza|0|tesouro
+銀|realeza inverno|0|prata
+玉|realeza oriental|0|joia
+왕|realeza|0|rei
+海|oceano|0|mar
+波|oceano|0|onda
+魚|oceano|0|peixe
+潮|oceano|0|maré
+深|oceano sombrio|0|profundo
+바다|oceano|0|mar
+雪|inverno|0|neve
+氷|inverno|0|gelo
+冬|inverno|0|inverno
+白|inverno|0|branco
+겨울|inverno|0|inverno
+音|musica|0|som
+歌|musica|0|canção
+楽|musica|0|música
+響|musica|0|eco
+노래|musica|0|canção
+風|oriental celeste|0|vento
+竹|oriental|0|bambu
+侍|oriental arena|0|samurai
+刀|oriental arena|0|espada
+虎|oriental arena|0|tigre
+道|oriental|0|caminho
+禅|oriental|0|zen
+和|oriental|0|harmonia
+ᕱ|fofo|-2
+ᨦ|floral fofo|-2
+⁀➷|fofo celeste|-2
+༄|oceano celeste|-2
+࿐|oceano floral|-2
+≡|circuito musica|-2
+⋘|arena circuito|-2
+☩|sombrio realeza|-2
+♬|musica|-2
+♩|musica|-2
+☽|celeste arcano sombrio|-2
+⚹|inverno circuito|-2
+𓆝|oceano|0
+𓇼|oceano|-2
+ᚱ|arcano oriental|0|runa raido
+ᛞ|arcano|0|runa dagaz
+ᛒ|arcano floral|0|runa berkana
+⎈|oceano realeza|0
+⏣|circuito inverno|0
+⍟|arena realeza|0`),
   ...linhas('par', `
 ᧔ ᧓|*|19
 ʊ ʀ|arena arcano|11
@@ -130,8 +207,8 @@ export const BANCO: Peca[] = [
 ૮ ა|fofo|0
 ⟡ ⟡|celeste arcano|0
 〔 〕|realeza arena circuito|0
-「 」|arcano arena|0
-『 』|arcano realeza sombrio|0
+「 」|arcano arena oriental|0
+『 』|arcano realeza sombrio oriental|0
 ⟦ ⟧|circuito|0
 ⟬ ⟭|arcano sombrio|0
 ❨ ❩|floral celeste|0
@@ -146,7 +223,41 @@ export const BANCO: Peca[] = [
 ⪻ ⪼|sombrio arena|0
 《 》|realeza arcano|0
 ☾ ☽|celeste sombrio|0
-⋐ ⋑|floral celeste|0`),
+⋐ ⋑|floral celeste|0
+꒰ა ໒꒱|fofo celeste|-2
+˗ˏˋ ˎˊ˗|fofo celeste musica|-2
+༺ ༻|sombrio realeza arcano|-2
+𓆩 𓆪|sombrio realeza|-2
+𓊆 𓊇|realeza oriental|0
+【 】|oriental arena circuito|-2
+〖 〗|oriental realeza|-2
+〘 〙|oriental oceano|-2
+⸦ ⸧|floral oceano|-2
+❪ ❫|floral musica|-2
+⟨ ⟩|circuito inverno|-2
+⌈ ⌋|circuito musica|0
+⎡ ⎦|circuito inverno|-2
+⋘ ⋙|arena circuito|-2
+≼ ≽|floral realeza fofo|-2
+⫷ ⫸|arena oriental|0
+≪ ≫|musica circuito|0
+⟪ ⟫|realeza oceano arcano|0
+❮ ❯|arena musica|0
+⧚ ⧛|sombrio oceano|0
+⦑ ⦒|inverno celeste|0
+◜ ◞|fofo oceano|-2
+⟅ ⟆|arcano floral|0
+⁅ ⁆|circuito musica|0
+❴ ❵|arcano floral realeza|0
+╔ ╝|realeza circuito|-2
+╓ ╜|oriental sombrio|0
+⊱ ⊰|floral inverno|-2
+◐ ◑|celeste musica|-2
+◁ ▷|arena musica|-2
+❬ ❭|inverno oceano|0
+ღ ღ|fofo oceano|-2
+ʕ ʔ|fofo|-2
+⩤ ⩥|circuito arena|0`),
   ...linhas('juncao', `
 .|*|11
 :|*|11
@@ -166,7 +277,31 @@ export const BANCO: Peca[] = [
 ᛬|arcano realeza|0
 ⸝⸝|fofo floral|0
 ⫽|arena circuito|0
-◦|celeste floral fofo|0`),
+◦|celeste floral fofo|0
+・|*|-2
+‧|celeste fofo inverno|-2
+︱|*|-2
+⸰|floral oceano fofo|-2
+╎|circuito inverno musica|-2
+┇|sombrio oriental|-2
+∘|oceano celeste|-2
+⤷|arena circuito|-2
+↳|oriental musica|-2
+⇢|celeste circuito|-2
+➛|floral musica|-2
+➳|fofo arcano|-2
+⁘|arcano oriental inverno|-2
+⁚|oriental musica|-2
+⸬|realeza inverno|0
+≀|oceano|0
+≈|oceano|-2
+⟡|celeste|0
+»|arena musica|-2
+₊|celeste fofo floral|-2
+▸|arena circuito|0
+⟩|circuito inverno|0
+┃|sombrio realeza oriental|-2
+✕|sombrio arena|-2`),
   ...linhas('cauda', `
 !|arena *|11
 ! !|arena|21
@@ -181,20 +316,60 @@ export const BANCO: Peca[] = [
 ⟡|celeste arcano|0
 ❟|sombrio arcano|0
 ⌇|circuito arcano|0
-⚜|realeza|0
 ❧|floral realeza|0
 ◣|arena circuito|0
 ⫸|arena|0
 ▚|circuito|0
-‼|arena|0
 ☽|celeste sombrio|0
 ᝰ|arcano floral|0
 ꕥ|floral realeza|0
-𖤐|sombrio|0`),
+𖤐|sombrio|0
+𓂃|floral oceano oriental|-2
+𓂅|floral fofo|-2
+ᵎᵎ|fofo arena|-2
+੭|fofo|-2
+ᥫ᭡|fofo floral|-2
+𑁯|fofo|-2
+𓍊𓋼|floral|-2
+𓆸|floral|-2
+ᘏ|fofo|-2
+ஐ|floral realeza oriental|-2
+ೃ࿔|oceano floral|-2
+༄|oceano|-2
+𓇼|oceano|-2
+𓆟|oceano|0
+≋|oceano|-2
+❆|inverno|-2
+⁂|inverno arcano|0
+⚹|inverno|-2
+♪|musica|-2
+♫|musica|-2
+♭|musica|-2
+♯|musica circuito|-2
+𝄞|musica|-2
+𝄢|musica|-2
+〻|oriental|0
+々|oriental|0
+〆|oriental sombrio|0
+†|sombrio|-2
+‡|sombrio realeza|-2
+♰|sombrio|-2
+𐰁|fofo celeste|-2
+⌁|circuito|0
+⏚|circuito|0
+⊗|circuito arena|-2
+⟁|arcano|0
+☿|arcano|-2
+♃|arcano celeste|-2
+♄|arcano celeste|-2
+♕|realeza|0
+⁑|inverno celeste|0
+✗|sombrio arena|-2
+✩|celeste fofo|-2`),
   ...linhas('onda', `
 ⏜|*|19
 ︶|*|3
-﹏|sombrio fofo|0
+﹏|sombrio fofo oceano|0
 ︵|floral celeste|0
 ┈|celeste circuito fofo|0
 ╌|circuito arena|0
@@ -203,24 +378,57 @@ export const BANCO: Peca[] = [
 ━|arena sombrio|0
 ⋯|celeste|0
 ꒷꒦|floral fofo|0
-〰|fofo arcano|0
 ▰▱|circuito arena|0
 ⫘|sombrio circuito|0
 ⌒|celeste floral|0
-‿|fofo floral|0
+‿|fofo floral oceano|0
 ⚊|arcano arena|0
 ╍|arena circuito|0
 ᚜᚛|arcano|0
 ⊶|circuito realeza|0
 ∿|celeste arcano|0
 ⟋⟍|arena sombrio|0
-◜◝|celeste fofo|0`),
+◜◝|celeste fofo|0
+꒷|floral fofo|-2
+꒷︶|fofo floral oceano|-2
+︵‿|oceano floral|-2
+≋|oceano|-2
+≈|oceano|-2
+∼|oceano musica|0
+⌇|oceano sombrio|0
+⁓|oceano oriental|0
+┅|inverno arena|-2
+┉|inverno circuito|-2
+⋅|inverno celeste|-2
+⁘|inverno arcano|-2
+▬|musica circuito|-2
+▂▃|musica|0
+▁▂|musica circuito|0
+▖▗|circuito arena|0
+▚|circuito|0
+◢◣|arena oriental|0
+⩙|oriental oceano|0
+⩘⩗|arena musica|0
+〜|oriental oceano|-2
+⌢|celeste oceano oriental|0
+⎯|oriental circuito realeza|0
+╼╾|realeza oriental|0
+┄|inverno musica|-2
+⊹⋅|celeste inverno|0
+⏝|floral oriental|0
+╱╲|arena oriental inverno|-2
+⟆⟅|arcano|0
+◇◆|realeza inverno|-2
+∙|celeste inverno musica|-2
+⎽⎼|musica circuito|0
+༶|arcano oriental floral|0
+⸙|floral|0`),
   ...linhas('nucleo', `
 ✦|celeste arcano realeza|2
 ✿|floral fofo|2
 ♡|fofo|1
 ⊹|*|2
-✧|celeste fofo|0
+✧|celeste fofo inverno|0
 ☾|celeste sombrio|0
 ⟡|celeste arcano|0
 ❀|floral|0
@@ -242,7 +450,51 @@ export const BANCO: Peca[] = [
 ♔|realeza|0
 ❦|floral realeza|0
 ᰔ|fofo|0
-✺|floral arcano|0`),
+✺|floral arcano|0
+𖥔|celeste arcano|0
+⭒|celeste|-2
+✩|celeste fofo|-2
+★|arena celeste musica|-2
+☆|fofo celeste musica|-2
+◌|celeste oceano|-2
+◐|celeste|-2
+✾|floral oriental|-2
+✽|floral|-2
+❃|floral|-2
+⚘|floral|-2
+❥|fofo|-2
+ღ|fofo oceano|-2
+ஜ|floral arcano|0
+✞|sombrio|-2
+♰|sombrio|-2
+†|sombrio|-2
+⛥|sombrio arcano|-2
+𖤐|sombrio arcano|0
+☉|arcano celeste|-2
+♆|arcano oceano|-2
+⟁|arcano|0
+⨂|circuito arena|0
+⏣|circuito|0
+⎔|circuito|0
+⌾|circuito musica|0
+✠|realeza sombrio|-2
+❖|realeza oriental|0
+◊|realeza inverno|-2
+♕|realeza|0
+𓇼|oceano|-2
+◎|oceano oriental musica|-2
+⦿|oceano circuito|0
+❅|inverno|-2
+❆|inverno|-2
+✻|inverno|-2
+✼|inverno floral|-2
+⁂|inverno|0
+♪|musica|-2
+♫|musica|-2
+♬|musica|-2
+𝄞|musica|-2
+〇|oriental|0
+◉|oriental arena|-2`),
   ...linhas('selo', `
 ıllı|*|11
 ıll|*|16
@@ -258,7 +510,26 @@ export const BANCO: Peca[] = [
 ♛|realeza|0
 ≡≡|circuito realeza|0
 ⋆˙|celeste fofo|0
-▰▰▱|arena circuito|0`),
+▰▰▱|arena circuito|0
+✧˖°|celeste fofo|0
+♪♫|musica|0
+▁▃▅|musica circuito|0
+≋≋|oceano|0
+༄|oceano|0
+❆❆|inverno|0
+⋅❆⋅|inverno|0
+侍|oriental|0
+◉◉|oriental arena|0
+†††|sombrio|0
+☾✦☽|celeste arcano|0
+⟁⟁|arcano|0
+✿˚|floral|0
+ʚɞ|fofo floral|0
+♕♕|realeza|0
+╳╳|arena sombrio|0
+<{n}/>|circuito|0|número da seção
+第{n}|oriental|0|número da seção
+Nº {n}|realeza arena|0|número da seção`),
 ];
 
 /** Esqueleto das linhas dos prints: servem para o gerador FUGIR delas. */
@@ -288,12 +559,12 @@ function sorteador(semente: string | number) {
 
 /* ───────────── espelho ───────────── */
 const ESPELHO = new Map<string, string>();
-for (const p of ['()', '[]', '{}', '<>', '‹›', '«»', '⟦⟧', '⟬⟭', '❨❩', '〔〕', '「」', '『』', '《》', '꒰꒱', '⊂⊃', '◖◗', '⊰⊱', '⧼⧽', '❲❳', '⪻⪼', '☾☽', '⋐⋑', '╭╮', '╰╯', '◜◝', '◟◞', '⟋⟍', '◢◣', '◤◥', '⫷⫸', '⟢⟣', '᚛᚜', '⊶⊷', 'ʚɞ', '୨୧', '⦅⦆', '⌜⌝', '⌞⌟', '⟵⟶', '₍₎', '❦❧']) {
+for (const p of ['()', '[]', '{}', '<>', '‹›', '«»', '⟦⟧', '⟬⟭', '❨❩', '〔〕', '「」', '『』', '《》', '꒰꒱', '⊂⊃', '◖◗', '⊰⊱', '⧼⧽', '❲❳', '⪻⪼', '☾☽', '⋐⋑', '╭╮', '╰╯', '◜◝', '◟◞', '⟋⟍', '◢◣', '◤◥', '⟢⟣', '᚛᚜', '⊶⊷', 'ʚɞ', '୨୧', '⦅⦆', '⌜⌝', '⌞⌟', '⟵⟶', '₍₎', '❦❧', '⋘⋙', '≼≽', '⫷⫸', '≪≫', '⟪⟫', '❮❯', '❬❭', '【】', '〖〗', '〘〙', '⸦⸧', '❪❫', '⟨⟩', '⟅⟆', '╱╲', '╼╾', '▖▗', '◁▷', '◐◑', '༺༻', '𓆩𓆪', '꒷꒷', '⌈⌉', '⌊⌋', '┌┐', '└┘', '⟩⟨', '▸◂', '❴❵', '⁅⁆', 'ˋˊ', 'ˏˎ']) {
   const [a, b] = [...p]; ESPELHO.set(a, b); ESPELHO.set(b, a);
 }
 /** Inverte a linha e vira cada caractere que tem lado; o molde do emoji fica inteiro. */
 export function espelhar(s: string): string {
-  return (s.match(/`\{e\}`|./gsu) ?? []).reverse().map(c => ESPELHO.get(c) ?? c).join('');
+  return (s.match(/`\{e\}`|ೃ࿔|./gsu) ?? []).reverse().map(c => ESPELHO.get(c) ?? c).join('');
 }
 
 /* ───────────── novidade ───────────── */
@@ -330,6 +601,10 @@ const NOMES: Record<Tema, [string[], string[]]> = {
   arena: [['Saque', 'Bloqueio', 'Rugido', 'Placar', 'Impacto'], ['da final', 'do campeão', 'em chamas', 'de ouro', 'de virada']],
   circuito: [['Pulso', 'Sinal', 'Módulo', 'Grade', 'Eco'], ['do zero', 'de neon', 'sem fio', 'de vidro', 'de cobre']],
   realeza: [['Coroa', 'Brasão', 'Trono', 'Decreto', 'Salão'], ['de marfim', 'do rei', 'de ouro', 'do norte', 'imperial']],
+  oceano: [['Maré', 'Concha', 'Recife', 'Abismo', 'Farol'], ['de sal', 'do sul', 'de coral', 'em calmaria', 'da lua']],
+  inverno: [['Geada', 'Cristal', 'Nevasca', 'Floco', 'Cachecol'], ['de gelo', 'do norte', 'de janeiro', 'em silêncio', 'da serra']],
+  musica: [['Refrão', 'Acorde', 'Vinil', 'Batida', 'Eco'], ['de fundo', 'do lado B', 'em sol maior', 'da madrugada', 'sem fim']],
+  oriental: [['Lanterna', 'Bambu', 'Katana', 'Templo', 'Leque'], ['do dragão', 'de papel', 'de jade', 'do vale', 'ao entardecer']],
 };
 
 export function gerarKit(o: Opcoes = {}): Kit {
@@ -363,7 +638,7 @@ function montarKit(r: () => number, tema: Tema, tema2: Tema, o: Opcoes): Kit {
     const t = chance(.25) ? tema2 : tema;
     let c = todas.filter(p => p.tipo === tipo && (p.temas.includes(t) || p.temas.includes('*')));
     const querRef = r() < [.65, .3, 0][ous];
-    const f = c.filter(p => (p.ref !== 0) === querRef);
+    const f = c.filter(p => (p.ref > 0 || p.ref === -1) === querRef);
     if (f.length) c = f;
     const n = c.filter(p => !usadas.has(p.g)); if (n.length) c = n;
     // peça do tema vale mais que a universal
@@ -377,7 +652,7 @@ function montarKit(r: () => number, tema: Tema, tema2: Tema, o: Opcoes): Kit {
   const po = () => vivo(['₊', '˚', '˖', '⁺', '·', '⋆', '°', '.'], '·');
   const motivo = () => {
     const n = peca('nucleo').g;
-    return um([`${po()}${n}`, `${n}${po()}`, `${po()}${po()}${n}`, `${n} ${po()}`, `${po()}${n}${po()}`]);
+    return um([`${po()}${n}`, `${n}${po()}`, `${po()}${po()}${n}`, `${n} ${po()}`, `${po()}${n}${po()}`, `${n}${po()}${n}`, `${po()} ${n}${po()}${po()}`, `${n}${po()}${peca('nucleo').g}`]);
   };
 
   const p1 = peca('par'), p2 = chance(.55) ? p1 : peca('par');
@@ -394,13 +669,27 @@ function montarKit(r: () => number, tema: Tema, tema2: Tema, o: Opcoes): Kit {
     () => `${ab}${motivo()} \`{e}\` ${j} ${caixa} ${fim}`,
     () => `${V}${onda.repeat(3)} ${motivo()}\n${ab} ${molde(p1)} ${j} ${caixa} ${fim}`,
     () => `${molde(p1)} ${j} ${caixa} ${j} ${motivo()}\n${V}${V}${onda.repeat(2)} ${ab} ${espelhar(onda).repeat(2)}`,
-  ].slice(0, den === 0 ? 4 : 6))();
+      // montagens que cabem em uma linha
+    () => `˗ˏˋ \`{e}\` ${caixa} ˎˊ˗ ${ab}`,
+    () => `≡ ${molde(p1)} ${caixa} ${j} ${ab}${po()}`,
+    () => `${ab} ${j} ${p1.g} ${caixa} ${p1.g2 ?? espelhar(p1.g)} ${j} \`{e}\` ${fim}`,
+    () => `${onda}${onda} ${molde(p1)} ${caixa} ${espelhar(onda + onda)}`,
+    // montagens de duas ou três linhas
+    () => `╭${onda.repeat(2)} ${motivo()} ${j} ${ab}\n╰╮ \`{e}\` ${j} ${caixa} ${fim}`,
+    () => { const n = peca('nucleo').g, u = onda.repeat(2); return `╭${u} ${n} ${espelhar(u)}╮\n${V}${molde(p1)} ${caixa}\n╰${u} ${n} ${espelhar(u)}╯`; },
+    () => `${ab} ${j} ${ab2} ${j} ${motivo()}\n${V}${molde(p1)} ${caixa}`,
+    () => `${V}${V}${motivo()} ${ab} ${motivo()}\n${p1.g} \`{e}\` ${j} ${caixa} ${p1.g2 ?? espelhar(p1.g)}`,
+    () => `${molde(p1)} ${caixa}\n${V}╰${onda.repeat(3)} ${peca('nucleo').g} ${j} ${ab}`,
+  ].filter(f => den > 0 || !String(f).includes('\\n')))();
 
   const texto = um([
     () => `${molde(p2)} ${j} {t}`,
     () => `${ab2} \`{e}\` ${j} {t}`,
     () => `${motivo()} \`{e}\` ${j} {t}`,
     () => `${p2.g}\`{e}\` ${j} {t} ${peca('cauda').g}`,
+    () => `⤷ ${molde(p2)} {t}`,
+    () => `╰╮${molde(p2)} ${j} {t}`,
+    () => `${onda} \`{e}\` ${peca('nucleo').g} {t}`,
   ])();
 
   const nomeSec = um(['**{t}**', '__**{t}**__', '**{t}**']);
@@ -410,9 +699,14 @@ function montarKit(r: () => number, tema: Tema, tema2: Tema, o: Opcoes): Kit {
     () => `${V}${V}${molde(p1)} ${j} ${nomeSec} ${motivo()}`,
     () => { const m = motivo(); return `${V}${m} ${j} ${nomeSec} \`{e}\` ${j} ${espelhar(m)}`; },
     () => `${V}${V}${onda} \`{e}\` ${nomeSec} ${espelhar(onda)}`,
+    () => `╭ \`{e}\` ${j} ${nomeSec} ${onda.repeat(2)} ${peca('nucleo').g}`,
+    () => `${V}${p1.g} ${nomeSec} ${p1.g2 ?? espelhar(p1.g)} ${j} \`{e}\` ${motivo()}`,
+    () => `˗ˏˋ \`{e}\` ${nomeSec} ˎˊ˗`,
+    () => `${V}${peca('abertura').g} ${j} ${nomeSec} \`{e}\`\n${V}${onda.repeat(3)}${peca('nucleo').g}`,
+    () => `\`{n}\` ${molde(p1)} ${nomeSec} ${fim}`,
   ])();
 
-  const ramo = um<[string, string, string]>([['╭', '┊', '╰'], ['├', '├', '└'], ['┏', '┣', '┗'], ['┌', '┆', '└'], ['╓', '╟', '╙']]);
+  const ramo = um<[string, string, string]>([['╭', '┊', '╰'], ['├', '├', '└'], ['┏', '┣', '┗'], ['┌', '┆', '└'], ['╓', '╟', '╙'], ['╔', '╠', '╚'], ['┍', '┝', '┕'], ['◜', '┆', '◟'], ['⎧', '⎨', '⎩'], ['⎡', '⎢', '⎣'], ['╭', '├', '╰']]);
   const ini = peca('abertura').g, cauda = den === 0 ? '' : ` ${chance(.5) ? fim : peca('cauda').g}`;
   const item = um([
     () => `${ini} ${molde(p2)} ${j2} {t} ${j} \`{v}\`${cauda}`,
@@ -420,6 +714,11 @@ function montarKit(r: () => number, tema: Tema, tema2: Tema, o: Opcoes): Kit {
     () => `{r}${um(['─', '╌', ' '])} \`{e}\` ${j2} {t} ${j} \`{v}\`${cauda}`,
     () => `${V}${p2.g}\`{e}\` ${j2} {t} ${j} \`{v}\`${cauda}`,
     () => `${motivo()} \`{e}\` ${j2} {t} ${j} \`{v}\``,
+    () => `≡\`{e}\` ${j2} {t} ${j} \`{v}\`${cauda}`,
+    () => `${um(['⤷', '↳', '╰╮', '⌞'])} ${molde(p2)} {t} ${j} \`{v}\``,
+    () => `{i} ${j2} \`{e}\` {t} ${j} \`{v}\`${cauda}`,
+    () => `{r} \`{e}\` {t} ${um(['···', '⋯', '┈┈', '──', '﹒﹒'])} \`{v}\``,
+    () => `${V}${peca('nucleo').g} \`{e}\` {t} ${j} ${p2.g} \`{v}\` ${p2.g2 ?? espelhar(p2.g)}`,
   ])();
 
   /* Divisória: inventa só a metade esquerda e espelha a direita. */
@@ -433,6 +732,13 @@ function montarKit(r: () => number, tema: Tema, tema2: Tema, o: Opcoes): Kit {
       () => `${n}${u.repeat(x)}${po()}${w.repeat(Math.max(1, x - 1))}`,
       () => `${u.repeat(x)} ${motivo()}`,
       () => Array.from({ length: Math.max(2, x - 1) }, (_, i) => i % 2 ? w : u).join(po()) + ` ${n}`,
+      () => `${n}${po()}${n}${po()}${u.repeat(x)}`,
+      () => `${p1.g}${u.repeat(x)}${p1.g2 ?? espelhar(p1.g)}${n}`,
+      () => `${po()}${u}${po()}${w}${po()}${u}`,
+      () => `${u} ${n} ${w} ${peca('nucleo').g}`,
+      () => `◌◔◑◕`.slice(0, 4) + ` ${n}`,
+      () => `${u.repeat(x)}╮${n}╭${w}`,
+      () => `${[...'⋅∙•●'].join('')} ${u}${n}`,
     ])();
   };
   // até 8 sinais por lado: cabe em uma linha no Discord do celular
@@ -440,7 +746,13 @@ function montarKit(r: () => number, tema: Tema, tema2: Tema, o: Opcoes): Kit {
   for (let i = 0; i < 12 && [...meia].length > 8; i++) meia = inventarMeia();
   if ([...meia].length > 8) meia = [...meia].slice(-8).join('').trim();
   const p3 = chance(.5) ? p1 : peca('par');
-  const divisor = `${meia} ${p3.g}\`{e}\`${p3.g2 ?? espelhar(p3.g)} ${espelhar(meia)}`;
+  const centro = molde(p3);
+  const divisor = den > 0 && chance(.22) ? um([
+    // duas linhas: arco em cima, pingentes embaixo
+    () => { const n = peca('nucleo').g, u = onda.repeat([...onda].length > 1 ? 2 : 3); return `╭${u} ${centro} ${espelhar(u)}╮\n${V}${V}${po()}${V}${n}${V}${V}${po()}${V}${V}${n}${V}${po()}`; },
+    () => { const u = onda.repeat([...onda].length > 1 ? 2 : 3), n = peca('nucleo').g; return `${V}${V}${po()}${V}${n}${V}${po()}${V}${n}${V}${po()}\n╰${u} ${centro} ${espelhar(u)}╯`; },
+    () => { const n = peca('nucleo').g, u = onda; return `${u.repeat(2)}╮ ${n} ╭${espelhar(u).repeat(2)}\n${V}${V}╰ ${centro} ╯`; },
+  ])() : `${meia} ${centro} ${espelhar(meia)}`;
 
   /* Céu e chão: pontinhos soltos acima e abaixo, só na densidade cheia. */
   const ceuzinho = () => {
@@ -454,6 +766,7 @@ function montarKit(r: () => number, tema: Tema, tema2: Tema, o: Opcoes): Kit {
     titulo, texto, secao, item, divisor,
     rodape: um([`-# © ${j} {t}`, `-# ${motivo()} {t}`, `-# ${p1.g} {t} ${p1.g2 ?? espelhar(p1.g)}`]),
     ramo, ceu: den === 2 ? ceuzinho() : '', chao: den === 2 ? ceuzinho() : '',
+    alfabeto: chance(.5) ? 'serifa' : um<Alfabeto>(tema === 'sombrio' || tema === 'arcano' ? ['gotica', 'gotica', 'italica', 'cursiva'] : tema === 'circuito' || tema === 'arena' ? ['reta', 'maquina', 'reta'] : tema === 'realeza' ? ['cursiva', 'italica', 'gotica'] : ['italica', 'cursiva', 'reta']),
     letras: um<Letras>(['inicial', 'inicial', 'palavras', 'sublinhada', 'cheia']),
     italico: chance(.35), citacao: chance(.2),
   };
@@ -466,13 +779,21 @@ export function trocarParte(k: Kit, parte: Parte, o: Opcoes = {}): Kit {
 }
 
 /* ───────────── letras ───────────── */
-const negrito = (c: string) => {
-  const n = c.charCodeAt(0);
-  return c.length > 1 ? c : n >= 65 && n <= 90 ? String.fromCodePoint(0x1d400 + n - 65) : n >= 97 && n <= 122 ? String.fromCodePoint(0x1d41a + n - 97) : n >= 48 && n <= 57 ? String.fromCodePoint(0x1d7ce + n - 48) : c;
+const ALFABETOS: Record<Alfabeto, [maiuscula: number, minuscula: number, digito: number]> = {
+  serifa: [0x1d400, 0x1d41a, 0x1d7ce], italica: [0x1d468, 0x1d482, 0x1d7ce], cursiva: [0x1d4d0, 0x1d4ea, 0],
+  gotica: [0x1d56c, 0x1d586, 0], reta: [0x1d5d4, 0x1d5ee, 0x1d7ec], maquina: [0x1d670, 0x1d68a, 0x1d7f6],
 };
+function trocarLetra(c: string, a: Alfabeto): string {
+  if (c.length > 1) return c;
+  const n = c.charCodeAt(0), [M, m, d] = ALFABETOS[a] ?? ALFABETOS.serifa;
+  if (n >= 65 && n <= 90) return String.fromCodePoint(M + n - 65);
+  if (n >= 97 && n <= 122) return String.fromCodePoint(m + n - 97);
+  return d && n >= 48 && n <= 57 ? String.fromCodePoint(d + n - 48) : c;
+}
 /** Links, menções, emojis e comandos passam intactos. */
 const INTOCAVEL = /(<[^>\s]+>|\[[^\]]*\]\([^)]*\)|`[^`]*`|https?:\/\/\S+|[@#]\S+|\{[^}]*\})/;
-export function vestir(s: string, modo: Letras, emCodigo = false): string {
+export function vestir(s: string, modo: Letras, emCodigo = false, alfabeto: Alfabeto = 'serifa'): string {
+  const negrito = (c: string) => trocarLetra(c, alfabeto);
   if (modo === 'normal') return s;
   let primeira = true;
   return s.split(INTOCAVEL).map((parte, i) => {
@@ -494,7 +815,7 @@ const PALPITES: [RegExp, string][] = [
   [/defesa|bloqueio|barreira|resist/i, '🛡️'], [/erro|falha|proibid/i, '❌'], [/chance|alvo|objetivo|zona/i, '🎯'], [/atributo|energia/i, '🌀'],
   [/b[ôo]nus|buff/i, '💠'], [/tempo|recarga|dura[çc]|prazo/i, '⏳'], [/regra|aviso|aten/i, '📢'], [/nome|apelido|usu[áa]rio/i, '🏷️'],
   [/idade|anivers/i, '🎂'], [/recompensa|brinde/i, '🎁'], [/miss[ãa]o|mapa|destino|viagem/i, '🗺️'], [/magia|feiti|grim[óo]rio/i, '📖'],
-  [/valor|total|placar|pontua|dados|relat/i, '📊'], [/time|grupo|equipe|clube/i, '👥'], [/rank|n[íi]vel|tier/i, '⭐'], [/link|canal/i, '🔗'],
+  [/valor|total|placar|pontua|dados|relat/i, '📊'], [/time|grupo|equipe|clube/i, '👥'], [/rank|n[íi]vel|tier/i, '⭐'], [/link|canal/i, '🔗'], [/m[úu]sica|som|playlist/i, '🎵'], [/evento|festa/i, '🎉'], [/moeda|pre[çc]o|loja|custo|yuls/i, '💰'], [/data|dia|hor[áa]rio/i, '📅'], [/peixe|mar|praia/i, '🐚'],
 ];
 const palpite = (s: string) => PALPITES.find(([re]) => re.test(s))?.[1];
 
@@ -517,20 +838,20 @@ export function ler(entrada: string): Bloco[] {
 
 /* ───────────── montagem ───────────── */
 const temMarca = (v: string) => /<[@#:a]|`|\]\(|https?:/.test(v);
-function encher(molde: string, d: { e: string; t: string; v?: string; r?: string; n?: string }): string {
+function encher(molde: string, d: { e: string; t: string; v?: string; r?: string; n?: string; i?: string }): string {
   // menção, link e emoji do servidor não funcionam dentro de crase: nesse caso ela sai
   if (temMarca(d.e)) molde = molde.replaceAll('`{e}`', ' {e} ');
   if (temMarca(d.t)) molde = molde.replace(/`("?)\{t\}("?)`/g, '$1{t}$2');
   if (d.v !== undefined && temMarca(d.v)) molde = molde.replaceAll('`{v}`', '{v}');
   if (d.v === undefined) molde = molde.replace(/ \S+ `?\{v\}`?/, '');
   else if (d.v === '') molde = molde.replace(/`?\{v\}`?/, '');
-  return molde.replace(/\{([etvrn])\}/g, (_, c: 'e' | 't' | 'v' | 'r' | 'n') => d[c] ?? '');
+  return molde.replace(/\{([etvrni])\}/g, (_, c: 'e' | 't' | 'v' | 'r' | 'n' | 'i') => d[c] ?? '');
 }
 
 export function montar(blocos: Bloco[], k: Kit): string {
   const pad = TEMAS[k.tema]?.emoji ?? '✨', sai: string[] = [];
   const cod = (m: string) => /`"?\{t\}/.test(m);
-  let secoes = 0, ant: Bloco['tipo'] | '' = '', capa = pad;
+  let secoes = 0, itens = 0, ant: Bloco['tipo'] | '' = '', capa = pad;
   if (k.ceu) sai.push(k.ceu);
   blocos.forEach((b, i) => {
     if (b.tipo === 'vazio') { if (sai.length && sai.at(-1) !== '') sai.push(''); return; }
@@ -539,14 +860,15 @@ export function montar(blocos: Bloco[], k: Kit): string {
     if (b.tipo === 'titulo') capa = e = e ?? pad;
     e ??= b.tipo === 'secao' ? '⬇️' : b.tipo === 'texto' ? '📜' : b.tipo === 'divisor' ? capa : '▫️';
     if (b.tipo === 'secao') secoes++;
+    itens = b.tipo === 'item' ? itens + 1 : 0;
     const m = k[b.tipo === 'item' && !k.item ? 'texto' : b.tipo];
     let t = b.texto;
-    if (b.tipo === 'titulo' || b.tipo === 'secao') t = vestir(t, /__/.test(m) && k.letras === 'sublinhada' ? 'palavras' : k.letras, cod(m));
-    else if (b.tipo === 'item') t = vestir(t, k.letras === 'cheia' ? 'inicial' : k.letras);
-    else if (b.tipo === 'texto') { t = vestir(t, k.letras === 'normal' ? 'normal' : 'inicial'); if (k.italico && !/[*_]/.test(t)) t = `*${t}*`; }
+    if (b.tipo === 'titulo' || b.tipo === 'secao') t = vestir(t, /__/.test(m) && k.letras === 'sublinhada' ? 'palavras' : k.letras, cod(m), k.alfabeto);
+    else if (b.tipo === 'item') t = vestir(t, k.letras === 'cheia' ? 'inicial' : k.letras, false, k.alfabeto);
+    else if (b.tipo === 'texto') { t = vestir(t, k.letras === 'normal' ? 'normal' : 'inicial', false, k.alfabeto); if (k.italico && !/[*_]/.test(t)) t = `*${t}*`; }
     const antes = blocos[i - 1]?.tipo === 'item', depois = blocos[i + 1]?.tipo === 'item';
     const rr = depois ? (antes ? k.ramo[1] : k.ramo[0]) : k.ramo[2];
-    let l = encher(m, { e, t, v: b.tipo === 'item' ? b.valor : undefined, r: rr, n: String(Math.max(1, secoes)).padStart(2, '0') });
+    let l = encher(m, { e, t, v: b.tipo === 'item' ? b.valor : undefined, r: rr, n: String(Math.max(1, secoes)).padStart(2, '0'), i: itens < 21 ? String.fromCodePoint(0x245f + itens) : `${itens}.` });
     if (k.citacao && b.tipo !== 'titulo' && b.tipo !== 'rodape') l = l.split('\n').map(x => `> ${x}`).join('\n');
     sai.push(l.replace(/[ \t]+$/gm, '')); ant = b.tipo;
   });

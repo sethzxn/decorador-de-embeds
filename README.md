@@ -19,6 +19,10 @@ embed.setColor(kit.cor).setDescription(decorar(texto, kit));
 
 O botão "Copiar modelo para o bot" da página copia um kit em JSON, que pode ir direto em `decorar(texto, kit)`.
 
+Temas: `celeste`, `sombrio`, `floral`, `fofo`, `arcano`, `arena`, `circuito`, `realeza`, `oceano`, `inverno`, `musica` e `oriental`.
+
+`ousadia` vai de 0 (perto das referências) a 2 (só peças novas) e `densidade` de 0 (leve) a 2 (cheia).
+
 ## Como escrever o texto
 
 | Você escreve | Vira |
