@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decorador de embeds</title>
+<meta name="claude:search" content="Gerador de decorações para textos de embed do Discord. A pessoa escreve o conteúdo em texto simples, escolhe um tema e a página cria molduras, divisórias, seções e itens novos com caracteres especiais, mostrando a prévia como no Discord. Tem banco de peças, edição de cada parte, favoritos e cópia do texto ou do modelo em JSON. Fundo preto com rosa. Também: aesthetic text generator, símbolos para Discord, kaomoji borders.">
+<meta name="description" content="Escreva o texto, escolha um tema e gere decorações únicas para embeds do Discord.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234a1526'/%3E%3Cpath d='M16 4l3 9 9 3-9 3-3 9-3-9-9-3 9-3z' fill='%23ff7d9f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0c0a0c;--campo:#171316;--linha:#3a3036;--ink:#f6eff1;--fraco:#b9a9b0;--rosa:#ff7d9f;--vinho:#4a1526}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:DotGothic16,monospace;font-weight:400;line-height:1.1;margin:0}h2{font-size:24px}p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--linha);border-radius:8px;background:var(--campo);cursor:pointer}
+button:hover{border-color:var(--rosa)}button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--ink);color:#140d10;border-color:var(--ink)}
+.forte{background:var(--rosa);border-color:var(--rosa);color:#1c060d;font-weight:700}
+input,textarea{width:100%;background:var(--campo);border:1px solid var(--linha);border-radius:8px;padding:10px 12px}
+:focus-visible{outline:2px solid var(--rosa);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(4vw,16px)}.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nota{color:var(--fraco);font-size:14px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header .w{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:18px}
+h1{font-size:clamp(28px,4vw,38px)}
+.palco{background:var(--vinho);padding-block:clamp(18px,3vw,36px)}
+.palco .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:28px}
+.msg{background:#000;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.embed{background:#0a0a0b;border:1px solid #232127;border-left:4px solid var(--c,#fff);border-radius:4px;padding:14px 16px;max-width:520px;width:100%}
+.cel .embed{max-width:310px}
+.dc{font:400 14px/1.45 "gg sans","Noto Sans",system-ui,"Segoe UI","Segoe UI Symbol",sans-serif;color:#dfe0e3;white-space:pre-wrap;overflow-wrap:anywhere}
+.dc code{font:.86em/1.3 Consolas,"Andale Mono",monospace;background:#12121d;border:1px solid #2b2b42;border-radius:4px;padding:.12em .3em}
+.dc .q{display:block;border-left:4px solid #3f3f46;padding-left:10px}.dc .l{display:block;min-height:1.45em}
+.dc small{font-size:12px;color:#9c9ca5}.dc .m{background:#232a5c;color:#c5ccff;border-radius:3px;padding:0 3px}.dc a{color:#8ab4ff}
+.nomekit{font:400 22px/1.2 DotGothic16,monospace}
+.lado{display:flex;flex-direction:column;gap:18px}.lado b{display:block;margin-bottom:6px;font-weight:500}.lado button{padding-inline:12px}
+.gerar{font-size:20px;min-height:60px}
+@media(max-width:860px){.palco .w{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header><div class="w"><h1>Decorador de embeds</h1>
+<div class="fila" role="tablist" id="abas"><button role="tab" data-aba="criar">Criar</button><button role="tab" data-aba="banco">Banco de peças</button><button role="tab" data-aba="ensinar">Ensinar</button></div></div></header>
+<main>
+<div id="v-criar">
+<section class="palco"><div class="w">
+ <div class="msg" id="msg">
+  <div class="fila" style="justify-content:space-between"><span class="nomekit" id="nome"></span>
+   <span class="fila"><button id="volta" aria-label="Decoração anterior">Voltar</button><button id="cel" aria-pressed="false">Largura de celular</button></span></div>
+  <div class="embed" id="embed"><div class="dc" id="previa"></div></div>
+  <div class="fila"><button class="forte" id="copiar">Copiar texto</button><button id="json">Copiar modelo para o bot</button><button id="guardar">Guardar</button></div>
+  <p class="nota" id="info" aria-live="polite"></p>
+ </div>
+ <div class="lado">
+  <button class="forte gerar" id="gerar">Gerar outra</button>
+  <div><b>Tema</b><div class="fila" id="temas"></div></div>
+  <div><b>Distância das referências</b><div class="fila" id="ous"></div></div>
+  <div><b>Quantidade de enfeite</b><div class="fila" id="den"></div></div>
+  <div><b>Letras</b><div class="fila" id="let"></div></div>
+  <div class="fila"><button id="ita">Itálico no texto</button><button id="cit">Dentro de citação</button></div>
+ </div>
+</div></section>
+<style>
+.faixa{padding-block:clamp(26px,4vw,48px)}.duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+.duas>div{display:flex;flex-direction:column;gap:12px}#texto{min-height:360px;resize:vertical;line-height:1.55}
+.parte{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 8px;align-items:center}.parte label{grid-column:1/-1;font-weight:500;margin-bottom:-2px}.parte textarea{min-height:46px;resize:vertical;font-size:16px;font-family:"gg sans","Noto Sans",system-ui,sans-serif}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;margin-top:18px}
+.cartao{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;background:#000;padding:14px;border-radius:12px;width:100%;height:100%;overflow:hidden}.cartao .embed{pointer-events:none}.cartao .nomekit{font-size:18px;margin-bottom:10px;display:block}
+.rel{position:relative}.rel>.x{position:absolute;top:6px;right:6px;border:0;background:#000}
+@media(max-width:860px){.duas{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="faixa"><div class="w duas">
+ <div><h2>Seu texto</h2>
+  <div class="fila" id="exemplos"></div>
+  <textarea id="texto" aria-label="Texto do embed" spellcheck="false"></textarea>
+  <p class="nota"><code># Título</code>, <code>## Seção</code>, <code>Rótulo: valor</code> vira item, <code>---</code> vira divisória e <code>©</code> vira rodapé. Comece a linha com um emoji para escolher o ícone; sem emoji, a página escolhe um pelo assunto. Emojis do servidor e menções também funcionam.</p></div>
+ <div><h2>Partes da decoração</h2>
+  <p class="nota">Edite à mão, troque só uma parte ou trave a que você gostou antes de gerar outra. <code>{e}</code> é o emoji, <code>{t}</code> o texto, <code>{v}</code> o valor e <code>{r}</code> o ramo da lista.</p>
+  <div id="partes" style="display:grid;gap:12px"></div></div>
+</div></section>
+<section class="faixa" style="background:#151014"><div class="w">
+ <div class="fila" style="justify-content:space-between"><h2>Outras ideias para o mesmo texto</h2><button id="mais">Trocar as nove</button></div>
+ <div class="grade" id="ideias"></div>
+ <div id="secG" hidden style="margin-top:44px"><h2>Guardadas</h2><div class="grade" id="guardadas"></div></div>
+</div></section>
+</div>
+<style>
+.pecas{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 32px}
+.peca{display:grid;grid-template-columns:auto auto;align-items:center;border:1px solid var(--linha);border-radius:8px;background:var(--campo);overflow:hidden}
+.peca button{border:0;border-radius:0;background:none}.peca .g{font:22px/1.2 "gg sans","Noto Sans",system-ui,sans-serif;display:flex;gap:10px;align-items:baseline}.peca .g span{font-size:13px;color:var(--fraco)}
+.peca .o{border-left:1px solid var(--linha);font-size:13px;color:var(--fraco);padding-inline:10px}.peca.fora .g{opacity:.3;text-decoration:line-through}.peca.sem{border-style:dashed}
+</style>
+<section id="v-banco" class="faixa" hidden><div class="w">
+ <h2 id="contagem"></h2>
+ <p class="nota" style="margin:10px 0 16px;max-width:70ch">Toque na peça para copiar. “Tirar” faz o gerador parar de usá-la. As peças que o seu aparelho não consegue desenhar saem sozinhas, para não virarem quadradinhos.</p>
+ <div class="fila" id="origem" style="margin-bottom:12px"></div>
+ <input id="busca" aria-label="Buscar peça" placeholder="Buscar por tema, significado ou símbolo" style="max-width:460px;margin-bottom:26px">
+ <div id="lista"></div>
+</div></section>
+<section id="v-ensinar" class="faixa" hidden><div class="w duas">
+ <div><h2>Cole decorações que você gosta</h2>
+  <textarea id="cola" aria-label="Decorações para ensinar" style="min-height:260px" spellcheck="false"></textarea>
+  <div class="fila"><button class="forte" id="ler">Separar as peças</button></div>
+  <p class="nota">No Discord, use “Copiar texto” na mensagem e cole aqui. As peças entram no banco deste navegador, e as linhas coladas ficam marcadas para o gerador não repetir.</p></div>
+ <div><h2>Peças encontradas</h2><div id="achadas" class="pecas"><p class="nota">Nada separado ainda.</p></div>
+  <button id="aceitar" class="forte" hidden style="align-self:start">Adicionar ao banco</button></div>
+</div></section>
+</main>
+<script type="module">
+/*MOTOR*/
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EX={
+'Partida':`# 🏆 MVP e SVP da Partida
+MVP do time vencedor, SVP do perdedor. Cada lance vale pela qualidade: a força da disputa e o risco assumido.
+
+## 📊 Informativos
+🥇 MVP: Polax 67
+🥈 SVP: Totta
+🎲 Dado: 15
+🎯 Chance de Erro: 0% (100% seguro)
+---
+© Astral Copyright`,
+'Missão':`# 🧭 Rumo a Cabana
+📖 Bardo Silvan indica o caminho até a Cabana, onde viu um amuleto de família pela última vez.
+
+## 🗺️ Viagem
+📍 Destino: Cabana
+⏳ Duração: 11 rodadas
+⚖️ Peso da missão: ×0.8
+
+## 🎁 Recompensas
+⭐ Estrelas: +2
+💰 Yuls: +1.629
+---
+© Astral Copyright`,
+'Regras':`# 📢 Regras do Servidor
+Leia com calma antes de entrar nos chats.
+
+- Respeite todos os membros
+- Nada de spam ou divulgação
+- Use cada canal para o que ele foi feito
+---
+⚠️ Quem desrespeitar as regras pode ser multado ou expulso, dependendo da gravidade do caso.`,
+'Ficha':`# 🖋️ Ficha do Personagem
+🏷️ Nome:
+🎂 Idade:
+📖 Magia:
+⭐ Rank:
+💭 Curiosidade:
+---`,
+'Só um título':`# ✨ Seu título aqui`};
+const PARTES=[['titulo','Título'],['texto','Texto'],['secao','Seção'],['item','Item'],['divisor','Divisória'],['rodape','Rodapé']];
+const TIPOS={abertura:'Aberturas',par:'Moldes do emoji',juncao:'Junções',cauda:'Finais',onda:'Ondas e linhas',nucleo:'Símbolos centrais',selo:'Selos de seção'};
+let S={texto:EX.Partida,tema:'surpresa',ous:1,den:1,kit:null,travas:{},hist:[],ideias:[],guard:[],fora:[],extras:[],linhas:[],aba:'criar',cel:false};
+let sem=new Set(),origem='todas',achado=null;
+const salvar=()=>{try{localStorage.setItem('decorador',JSON.stringify(S))}catch{}};
+const extras=()=>S.extras.map(p=>({...p}));
+const ops=()=>({tema:S.tema,ousadia:S.ous,densidade:S.den,extras:extras(),bloquear:[...S.fora,...sem],evitar:S.linhas});
+
+/* peças que este aparelho não desenha viram o mesmo quadradinho */
+function testar(){
+ const c=document.createElement('canvas');c.width=c.height=30;const x=c.getContext('2d',{willReadFrequently:true});
+ const foto=g=>{x.clearRect(0,0,30,30);x.font='20px "gg sans","Noto Sans",system-ui,"Segoe UI","Segoe UI Symbol",sans-serif';x.textBaseline='middle';x.fillText(g,3,15);return x.getImageData(0,0,30,30).data.join('')};
+ const vazio=foto(''),quad=['\u0378','\u{1FFFE}','\u05FF'].map(foto),todos=new Set([...BANCO,...S.extras].flatMap(p=>[...p.g+(p.g2||'')]));
+ for(const g of '₊˚˖⁺·⋆°╭┊╰├└┏┣┗╓╟╙┌┆')todos.add(g);
+ return new Set([...todos].filter(g=>{if(!g.trim())return false;const f=foto(g);return f===vazio||quad.includes(f)}));
+}
+
+/* prévia com a marcação do Discord */
+function inline(s){
+ const guarda=[],g=h=>`\u0001${guarda.push(h)-1}\u0002`;
+ s=esc(s).replace(/`([^`]+)`/g,(_,c)=>g(`<code>${c}</code>`))
+ .replace(/&lt;a?:(\w+):\d+&gt;/g,(_,n)=>g(`<span class="m" title="emoji do servidor">:${n}:</span>`))
+ .replace(/&lt;(#|@[!&amp;]*)(\d+)&gt;/g,(_,t)=>g(`<span class="m">${t[0]=='#'?'# canal':'@membro'}</span>`))
+ .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,(_,t)=>g(`<a>${t}</a>`))
+ .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'<u>$1</u>').replace(/\*(.+?)\*/g,'<i>$1</i>').replace(/~~(.+?)~~/g,'<s>$1</s>');
+ while(/\u0001/.test(s))s=s.replace(/\u0001(\d+)\u0002/g,(_,i)=>guarda[i]);return s;
+}
+const md=t=>t.split('\n').map(l=>{let q=0;if(/^> /.test(l)){q=1;l=l.slice(2)}let h=/^-# /.test(l)?`<small>${inline(l.slice(3))}</small>`:inline(l);return `<span class="${q?'q':'l'}">${h||' '}</span>`}).join('');
+const hex=n=>'#'+n.toString(16).padStart(6,'0');
+const carta=(k,t)=>`<div class="embed" style="--c:${hex(k.cor)}"><div class="dc">${md(decorar(t,k))}</div></div>`;
+
+function novo(){return gerarKit({...ops(),semente:Math.random()+''})}
+function gerar(){
+ const k=novo(),a=S.kit;if(a){for(const p in S.travas)if(S.travas[p]){k[p]=a[p];if(p=='item')k.ramo=a.ramo}}
+ por(k);
+}
+function por(k){if(S.kit){S.hist.push(S.kit);S.hist=S.hist.slice(-40)}S.kit=k;desenhar()}
+function ideias(){
+ const u=new Set();S.ideias=[];
+ for(let i=0;i<60&&S.ideias.length<9;i++){const k=novo(),m=k.item.replace(/[\s\u2800]/g,'').slice(0,3);if(i<40&&u.has(m))continue;u.add(m);S.ideias.push(k)}
+ cartoes();
+}
+function resumo(){const l=S.texto.split('\n'),a=[];let it=0;for(const x of l){if(/^(-{3,}|©)/.test(x.trim()))continue;const b=ler(x)[0];if(b.tipo=='item'&&++it>3)continue;if(b.tipo=='texto')continue;a.push(x)}return a.join('\n').trim()+'\n---'}
+function cartoes(){
+ const t=resumo();
+ $('ideias').innerHTML=S.ideias.map((k,i)=>`<button class="cartao" data-i="${i}"><span class="nomekit">${esc(k.nome)}</span>${carta(k,t)}</button>`).join('');
+ $('secG').hidden=!S.guard.length;
+ $('guardadas').innerHTML=S.guard.map((k,i)=>`<div class="rel"><button class="cartao" data-i="${i}"><span class="nomekit">${esc(k.nome)}</span>${carta(k,t)}</button><button class="x" data-x="${i}" aria-label="Apagar ${esc(k.nome)}">Apagar</button></div>`).join('');
+}
+const opc=(id,l,v)=>$(id).innerHTML=l.map(([k,n])=>`<button data-v="${k}" aria-pressed="${String(v)===String(k)}">${n}</button>`).join('');
+function info(){
+ const n=decorar(S.texto,S.kit).length,m=maisParecida(S.kit),pc=Math.round(m.valor*100);
+ $('info').textContent=`${n.toLocaleString('pt-BR')} de 4.096 caracteres${n>4096?': passou do limite do embed':''}. ${pc<10?'Nenhuma linha lembra as referências.':`A linha mais próxima repete ${pc}% das combinações do print ${m.ref}.`}`;
+}
+function previa(){const k=S.kit;$('nome').textContent=k.nome;$('embed').style.setProperty('--c',hex(k.cor));$('previa').innerHTML=md(decorar(S.texto,k));info()}
+function desenhar(partes=true){
+ const k=S.kit;previa();$('msg').classList.toggle('cel',S.cel);$('cel').setAttribute('aria-pressed',S.cel);$('volta').disabled=!S.hist.length;
+ opc('temas',[['surpresa','Surpresa'],...Object.entries(TEMAS).map(([a,b])=>[a,b.nome])],S.tema);
+ opc('ous',[[0,'Perto'],[1,'Mistura'],[2,'Só novas']],S.ous);opc('den',[[0,'Leve'],[1,'Média'],[2,'Cheia']],S.den);
+ opc('let',[['normal','Aa'],['inicial','𝐀a'],['palavras','𝐀a 𝐁b'],['sublinhada','𝐀<u>a</u>'],['cheia','𝐀𝐚']],k.letras);
+ $('ita').setAttribute('aria-pressed',k.italico);$('cit').setAttribute('aria-pressed',k.citacao);
+ if(partes){$('partes').innerHTML=PARTES.map(([p,n])=>`<div class="parte"><label for="p-${p}">${n}</label><textarea id="p-${p}" data-p="${p}" rows="${k[p].split('\n').length}" spellcheck="false">${esc(k[p])}</textarea><button data-troca="${p}" aria-label="Trocar ${n}">Trocar</button><button data-trava="${p}" aria-label="Travar ${n}" aria-pressed="${!!S.travas[p]}">Travar</button></div>`).join('')}
+ salvar();
+}
+function banco(){
+ const todas=[...BANCO,...S.extras],q=$('busca').value.trim().toLowerCase();
+ $('contagem').textContent=`${todas.length} peças, ${BANCO.filter(p=>!p.ref).length} delas novas`;
+ $('origem').innerHTML=[['todas','Todas'],['novas','Criadas'],['refs','Dos seus prints'],['minhas','Ensinadas']].map(([v,n])=>`<button data-v="${v}" aria-pressed="${origem==v}">${n}</button>`).join('');
+ const ve=p=>(origem=='todas'||(origem=='novas'&&p.ref===0)||(origem=='refs'&&p.ref>0)||(origem=='minhas'&&p.ref<0))&&(!q||(p.g+(p.g2||'')+' '+(p.nota||'')+' '+p.temas).toLowerCase().includes(q));
+ $('lista').innerHTML=Object.entries(TIPOS).map(([t,n])=>{const l=todas.filter(p=>p.tipo==t&&ve(p));return l.length?`<h2>${n}</h2><div class="pecas">${l.map(p=>{const f=S.fora.includes(p.g),s=[...p.g+(p.g2||'')].some(c=>sem.has(c)),v=p.g+(p.g2?' '+p.g2:'');return `<div class="peca ${f||s?'fora':''} ${s?'sem':''}"><button class="g" data-c="${esc(v)}" title="${p.ref>0?'print '+p.ref:p.ref?'ensinada por você':'peça nova'}">${esc(p.g=='{n}'?'01':v)}${p.nota?`<span>${esc(p.nota)}</span>`:''}</button><button class="o" ${s?'disabled':''} data-f="${esc(p.g)}" aria-label="${f?'Usar':'Tirar'} ${esc(v)}">${s?'Não aparece aqui':f?'Usar':'Tirar'}</button></div>`}).join('')}</div>`:''}).join('')||'<p class="nota">Nenhuma peça com esse filtro.</p>';
+}
+function aba(a){S.aba=a;for(const v of ['criar','banco','ensinar'])$('v-'+v).hidden=v!=a;document.querySelectorAll('#abas button').forEach(b=>b.setAttribute('aria-selected',b.dataset.aba==a));if(a=='banco')banco();salvar()}
+async function copiar(b,t){const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copiado'}catch{b.textContent='Não copiou'}setTimeout(()=>b.textContent=o,1400)}
+const clique=(id,sel,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest(sel);if(b&&!b.disabled)f(b,b.dataset)});
+
+function ligar(){
+ $('exemplos').innerHTML=Object.keys(EX).map(n=>`<button data-n="${n}">${n}</button>`).join('');
+ clique('abas','button',(b,d)=>aba(d.aba));
+ clique('exemplos','button',(b,d)=>{$('texto').value=S.texto=EX[d.n];previa();cartoes();salvar()});
+ let t;$('texto').addEventListener('input',e=>{S.texto=e.target.value;previa();clearTimeout(t);t=setTimeout(()=>{cartoes();salvar()},350)});
+ $('gerar').onclick=gerar;$('mais').onclick=()=>{ideias();salvar()};
+ $('volta').onclick=()=>{S.kit=S.hist.pop();desenhar()};
+ $('cel').onclick=()=>{S.cel=!S.cel;desenhar(false)};
+ clique('temas','button',(b,d)=>{S.tema=d.v;gerar();ideias();salvar()});
+ clique('ous','button',(b,d)=>{S.ous=+d.v;gerar();ideias();salvar()});
+ clique('den','button',(b,d)=>{S.den=+d.v;gerar();ideias();salvar()});
+ clique('let','button',(b,d)=>por({...S.kit,letras:d.v}));
+ $('ita').onclick=()=>por({...S.kit,italico:!S.kit.italico});$('cit').onclick=()=>por({...S.kit,citacao:!S.kit.citacao});
+ clique('partes','[data-troca]',(b,d)=>{por(trocarParte(S.kit,d.troca,ops()))});
+ clique('partes','[data-trava]',(b,d)=>{S.travas[d.trava]=!S.travas[d.trava];b.setAttribute('aria-pressed',S.travas[d.trava]);salvar()});
+ $('partes').addEventListener('input',e=>{const p=e.target.dataset.p;if(p){S.kit={...S.kit,[p]:e.target.value};previa();salvar()}});
+ $('copiar').onclick=e=>copiar(e.target,decorar(S.texto,S.kit));
+ $('json').onclick=e=>copiar(e.target,JSON.stringify(S.kit,null,2));
+ $('guardar').onclick=()=>{const j=JSON.stringify(S.kit);if(!S.guard.some(k=>JSON.stringify(k)==j))S.guard.unshift(S.kit);cartoes();salvar();const b=$('guardar');b.textContent='Guardada';setTimeout(()=>b.textContent='Guardar',1400)};
+ clique('ideias','.cartao',(b,d)=>{por(S.ideias[d.i]);scrollTo({top:0})});
+ clique('guardadas','.cartao',(b,d)=>{por(S.guard[d.i]);scrollTo({top:0})});
+ clique('guardadas','[data-x]',(b,d)=>{S.guard.splice(+d.x,1);cartoes();salvar()});
+ $('busca').addEventListener('input',banco);clique('origem','button',(b,d)=>{origem=d.v;banco()});
+ clique('lista','.g',(b,d)=>{navigator.clipboard.writeText(d.c).then(()=>{b.style.color='var(--rosa)';setTimeout(()=>b.style.color='',900)},()=>{})});
+ clique('lista','.o',(b,d)=>{const i=S.fora.indexOf(d.f);i<0?S.fora.push(d.f):S.fora.splice(i,1);const y=scrollY;banco();scrollTo(0,y);salvar()});
+ $('ler').onclick=()=>{
+  achado=aprender($('cola').value);achado.pecas=achado.pecas.filter(p=>!S.extras.some(x=>x.tipo==p.tipo&&x.g==p.g));
+  $('achadas').innerHTML=achado.pecas.length?achado.pecas.map((p,i)=>`<button aria-pressed="true" data-i="${i}">${esc(p.g+(p.g2?' '+p.g2:''))} <span style="font-size:13px">${TIPOS[p.tipo]}</span></button>`).join(''):'<p class="nota">Nenhuma peça nova aí. As linhas ainda podem ser marcadas para não repetir.</p>';
+  $('aceitar').hidden=!achado.linhas.length;
+ };
+ clique('achadas','button',b=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true'));
+ $('aceitar').onclick=()=>{
+  const l=[...$('achadas').querySelectorAll('[aria-pressed=true]')].map(b=>achado.pecas[b.dataset.i]);
+  S.extras.push(...l);S.linhas.push(...achado.linhas);S.linhas=S.linhas.slice(-200);sem=testar();$('cola').value='';$('aceitar').hidden=true;
+  $('achadas').innerHTML=`<p class="nota">${l.length} ${l.length==1?'peça entrou':'peças entraram'} no banco.</p>`;ideias();salvar();
+ };
+}
+function iniciar(d){
+ let v={};try{v=JSON.parse(localStorage.getItem('decorador')||'{}')}catch{}
+ S={...S,...v,...(d&&d.S||{})};sem=testar();$('texto').value=S.texto;ligar();
+ if(!S.kit)S.kit=novo();if(!S.ideias.length)ideias();else cartoes();desenhar();aba(S.aba);
+ if(d&&d.cola)$('cola').value=d.cola;
+}
+const quente=window.claude?.hot;
+quente?.snapshot?.(()=>({S,cola:$('cola').value}));
+quente?.ready?quente.ready(iniciar):iniciar(quente?.data);
+}
+</script></body></html>
