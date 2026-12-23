@@ -56,6 +56,7 @@ h1{font-size:clamp(28px,4vw,38px)}
   <div><b>Distância das referências</b><div class="fila" id="ous"></div></div>
   <div><b>Quantidade de enfeite</b><div class="fila" id="den"></div></div>
   <div><b>Letras</b><div class="fila" id="let"></div></div>
+  <div><b>Alfabeto do destaque</b><div class="fila" id="alf"></div></div>
   <div class="fila"><button id="ita">Itálico no texto</button><button id="cit">Dentro de citação</button></div>
  </div>
 </div></section>
@@ -74,11 +75,11 @@ h1{font-size:clamp(28px,4vw,38px)}
   <textarea id="texto" aria-label="Texto do embed" spellcheck="false"></textarea>
   <p class="nota"><code># Título</code>, <code>## Seção</code>, <code>Rótulo: valor</code> vira item, <code>---</code> vira divisória e <code>©</code> vira rodapé. Comece a linha com um emoji para escolher o ícone; sem emoji, a página escolhe um pelo assunto. Emojis do servidor e menções também funcionam.</p></div>
  <div><h2>Partes da decoração</h2>
-  <p class="nota">Edite à mão, troque só uma parte ou trave a que você gostou antes de gerar outra. <code>{e}</code> é o emoji, <code>{t}</code> o texto, <code>{v}</code> o valor e <code>{r}</code> o ramo da lista.</p>
+  <p class="nota">Edite à mão, troque só uma parte ou trave a que você gostou antes de gerar outra. <code>{e}</code> é o emoji, <code>{t}</code> o texto, <code>{v}</code> o valor, <code>{r}</code> o ramo da lista e <code>{i}</code> o número do item.</p>
   <div id="partes" style="display:grid;gap:12px"></div></div>
 </div></section>
 <section class="faixa" style="background:#151014"><div class="w">
- <div class="fila" style="justify-content:space-between"><h2>Outras ideias para o mesmo texto</h2><button id="mais">Trocar as nove</button></div>
+ <div class="fila" style="justify-content:space-between"><h2>Outras ideias para o mesmo texto</h2><button id="mais">Trocar todas</button></div>
  <div class="grade" id="ideias"></div>
  <div id="secG" hidden style="margin-top:44px"><h2>Guardadas</h2><div class="grade" id="guardadas"></div></div>
 </div></section>
@@ -162,7 +163,7 @@ function testar(){
  const c=document.createElement('canvas');c.width=c.height=30;const x=c.getContext('2d',{willReadFrequently:true});
  const foto=g=>{x.clearRect(0,0,30,30);x.font='20px "gg sans","Noto Sans",system-ui,"Segoe UI","Segoe UI Symbol",sans-serif';x.textBaseline='middle';x.fillText(g,3,15);return x.getImageData(0,0,30,30).data.join('')};
  const vazio=foto(''),quad=['\u0378','\u{1FFFE}','\u05FF'].map(foto),todos=new Set([...BANCO,...S.extras].flatMap(p=>[...p.g+(p.g2||'')]));
- for(const g of '₊˚˖⁺·⋆°╭┊╰├└┏┣┗╓╟╙┌┆')todos.add(g);
+ for(const g of '₊˚˖⁺·⋆°╭┊╰├└┏┣┗╓╟╙┌┆╔╠╚┍┝┕◜◟⎧⎨⎩⎡⎢⎣⤷↳╮╯≡˗ˏˋˎˊ◌◔◑◕∙●')todos.add(g);
  return new Set([...todos].filter(g=>{if(!g.trim())return false;const f=foto(g);return f===vazio||quad.includes(f)}));
 }
 
@@ -188,7 +189,7 @@ function gerar(){
 function por(k){if(S.kit){S.hist.push(S.kit);S.hist=S.hist.slice(-40)}S.kit=k;desenhar()}
 function ideias(){
  const u=new Set();S.ideias=[];
- for(let i=0;i<60&&S.ideias.length<9;i++){const k=novo(),m=k.item.replace(/[\s\u2800]/g,'').slice(0,3);if(i<40&&u.has(m))continue;u.add(m);S.ideias.push(k)}
+ for(let i=0;i<80&&S.ideias.length<12;i++){const k=novo(),m=k.item.replace(/[\s\u2800]/g,'').slice(0,3);if(i<40&&u.has(m))continue;u.add(m);S.ideias.push(k)}
  cartoes();
 }
 function resumo(){const l=S.texto.split('\n'),a=[];let it=0;for(const x of l){if(/^(-{3,}|©)/.test(x.trim()))continue;const b=ler(x)[0];if(b.tipo=='item'&&++it>3)continue;if(b.tipo=='texto')continue;a.push(x)}return a.join('\n').trim()+'\n---'}
@@ -209,16 +210,17 @@ function desenhar(partes=true){
  opc('temas',[['surpresa','Surpresa'],...Object.entries(TEMAS).map(([a,b])=>[a,b.nome])],S.tema);
  opc('ous',[[0,'Perto'],[1,'Mistura'],[2,'Só novas']],S.ous);opc('den',[[0,'Leve'],[1,'Média'],[2,'Cheia']],S.den);
  opc('let',[['normal','Aa'],['inicial','𝐀a'],['palavras','𝐀a 𝐁b'],['sublinhada','𝐀<u>a</u>'],['cheia','𝐀𝐚']],k.letras);
+ const am={serifa:'𝐀𝐛',italica:'𝑨𝒃',cursiva:'𝓐𝓫',gotica:'𝕬𝖇',reta:'𝗔𝗯',maquina:'𝙰𝚋'};opc('alf',Object.entries(am),k.alfabeto||'serifa');document.querySelectorAll('#alf button').forEach(b=>b.disabled=k.letras=='normal');
  $('ita').setAttribute('aria-pressed',k.italico);$('cit').setAttribute('aria-pressed',k.citacao);
  if(partes){$('partes').innerHTML=PARTES.map(([p,n])=>`<div class="parte"><label for="p-${p}">${n}</label><textarea id="p-${p}" data-p="${p}" rows="${k[p].split('\n').length}" spellcheck="false">${esc(k[p])}</textarea><button data-troca="${p}" aria-label="Trocar ${n}">Trocar</button><button data-trava="${p}" aria-label="Travar ${n}" aria-pressed="${!!S.travas[p]}">Travar</button></div>`).join('')}
  salvar();
 }
 function banco(){
- const todas=[...BANCO,...S.extras],q=$('busca').value.trim().toLowerCase();
- $('contagem').textContent=`${todas.length} peças, ${BANCO.filter(p=>!p.ref).length} delas novas`;
- $('origem').innerHTML=[['todas','Todas'],['novas','Criadas'],['refs','Dos seus prints'],['minhas','Ensinadas']].map(([v,n])=>`<button data-v="${v}" aria-pressed="${origem==v}">${n}</button>`).join('');
- const ve=p=>(origem=='todas'||(origem=='novas'&&p.ref===0)||(origem=='refs'&&p.ref>0)||(origem=='minhas'&&p.ref<0))&&(!q||(p.g+(p.g2||'')+' '+(p.nota||'')+' '+p.temas).toLowerCase().includes(q));
- $('lista').innerHTML=Object.entries(TIPOS).map(([t,n])=>{const l=todas.filter(p=>p.tipo==t&&ve(p));return l.length?`<h2>${n}</h2><div class="pecas">${l.map(p=>{const f=S.fora.includes(p.g),s=[...p.g+(p.g2||'')].some(c=>sem.has(c)),v=p.g+(p.g2?' '+p.g2:'');return `<div class="peca ${f||s?'fora':''} ${s?'sem':''}"><button class="g" data-c="${esc(v)}" title="${p.ref>0?'print '+p.ref:p.ref?'ensinada por você':'peça nova'}">${esc(p.g=='{n}'?'01':v)}${p.nota?`<span>${esc(p.nota)}</span>`:''}</button><button class="o" ${s?'disabled':''} data-f="${esc(p.g)}" aria-label="${f?'Usar':'Tirar'} ${esc(v)}">${s?'Não aparece aqui':f?'Usar':'Tirar'}</button></div>`}).join('')}</div>`:''}).join('')||'<p class="nota">Nenhuma peça com esse filtro.</p>';
+ const todas=[...BANCO,...S.extras],sa=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),q=sa($('busca').value.trim());
+ $('contagem').textContent=`${todas.length} peças, ${BANCO.filter(p=>!p.ref).length} criadas, ${BANCO.filter(p=>p.ref==-2).length} achadas em pesquisa`;
+ $('origem').innerHTML=[['todas','Todas'],['novas','Criadas'],['pesq','Da pesquisa'],['refs','Dos seus prints'],['minhas','Ensinadas']].map(([v,n])=>`<button data-v="${v}" aria-pressed="${origem==v}">${n}</button>`).join('');
+ const ve=p=>(origem=='todas'||(origem=='novas'&&p.ref===0)||(origem=='refs'&&p.ref>0)||(origem=='pesq'&&p.ref==-2)||(origem=='minhas'&&p.ref==-1))&&(!q||(p.g+(p.g2||'')+' '+(p.nota||'')+' '+p.temas+' '+p.temas.split(' ').map(t=>TEMAS[t]?.nome||'').join(' ')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(q));
+ $('lista').innerHTML=Object.entries(TIPOS).map(([t,n])=>{const l=todas.filter(p=>p.tipo==t&&ve(p));return l.length?`<h2>${n}</h2><div class="pecas">${l.map(p=>{const f=S.fora.includes(p.g),s=[...p.g+(p.g2||'')].some(c=>sem.has(c)),v=p.g+(p.g2?' '+p.g2:'');return `<div class="peca ${f||s?'fora':''} ${s?'sem':''}"><button class="g" data-c="${esc(v)}" title="${p.ref>0?'print '+p.ref:p.ref==-1?'ensinada por você':p.ref?'achada em pesquisa':'peça criada'}">${esc(p.g=='{n}'?'01':v)}${p.nota?`<span>${esc(p.nota)}</span>`:''}</button><button class="o" ${s?'disabled':''} data-f="${esc(p.g)}" aria-label="${f?'Usar':'Tirar'} ${esc(v)}">${s?'Não aparece aqui':f?'Usar':'Tirar'}</button></div>`}).join('')}</div>`:''}).join('')||'<p class="nota">Nenhuma peça com esse filtro.</p>';
 }
 function aba(a){S.aba=a;for(const v of ['criar','banco','ensinar'])$('v-'+v).hidden=v!=a;document.querySelectorAll('#abas button').forEach(b=>b.setAttribute('aria-selected',b.dataset.aba==a));if(a=='banco')banco();salvar()}
 async function copiar(b,t){const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copiado'}catch{b.textContent='Não copiou'}setTimeout(()=>b.textContent=o,1400)}
@@ -236,6 +238,7 @@ function ligar(){
  clique('ous','button',(b,d)=>{S.ous=+d.v;gerar();ideias();salvar()});
  clique('den','button',(b,d)=>{S.den=+d.v;gerar();ideias();salvar()});
  clique('let','button',(b,d)=>por({...S.kit,letras:d.v}));
+ clique('alf','button',(b,d)=>por({...S.kit,alfabeto:d.v}));
  $('ita').onclick=()=>por({...S.kit,italico:!S.kit.italico});$('cit').onclick=()=>por({...S.kit,citacao:!S.kit.citacao});
  clique('partes','[data-troca]',(b,d)=>{por(trocarParte(S.kit,d.troca,ops()))});
  clique('partes','[data-trava]',(b,d)=>{S.travas[d.trava]=!S.travas[d.trava];b.setAttribute('aria-pressed',S.travas[d.trava]);salvar()});
@@ -264,7 +267,7 @@ function ligar(){
 function iniciar(d){
  let v={};try{v=JSON.parse(localStorage.getItem('decorador')||'{}')}catch{}
  S={...S,...v,...(d&&d.S||{})};sem=testar();$('texto').value=S.texto;ligar();
- if(!S.kit)S.kit=novo();if(!S.ideias.length)ideias();else cartoes();desenhar();aba(S.aba);
+ if(!S.kit)S.kit=novo();if(!S.ideias.length||S.v!=2){S.v=2;ideias()} else cartoes();desenhar();aba(S.aba);
  if(d&&d.cola)$('cola').value=d.cola;
 }
 const quente=window.claude?.hot;
